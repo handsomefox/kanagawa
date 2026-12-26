@@ -12,6 +12,7 @@ Choose a tool for installation instructions.
 | [Windows Terminal](windows-terminal/README.md) | Terminal color schemes and window themes |
 | [VS Code](vscode/README.md) | Color overrides for the Catppuccin extension |
 | [Codex desktop app](codex/README.md) | Appearance imports with Kanagawa interface colors and the closest built-in code theme |
+| [T3 Code](t3code/README.md) | Theme files with Kanagawa interface, terminal, and syntax colors |
 
 ## Change the colors
 

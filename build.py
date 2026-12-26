@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Fish, Windows Terminal, and VS Code theme files from the Kanagawa palette.
+"""Generate the theme files for every supported tool from the Kanagawa palette.
 
 Terminal colors come from https://terminalcolors.com/themes/kanagawa/.
 Syntax and UI roles come from rebelot/kanagawa.nvim (lua/kanagawa/themes.lua).
@@ -78,6 +78,7 @@ VARIANTS: dict[str, Variant] = {
             "regex": "#c0a36e",  # boatYellow2
             "comment": "#727169",  # fujiGray
             "special1": "#7fb4ca",  # springBlue
+            "punct": "#9cabca",  # springViolet2
             "error": "#e82424",  # samuraiRed
         },
         "status": {
@@ -143,6 +144,7 @@ VARIANTS: dict[str, Variant] = {
             "regex": "#c4746e",  # dragonRed
             "comment": "#737c73",  # dragonAsh
             "special1": "#949fb5",  # dragonTeal
+            "punct": "#9e9b93",  # dragonGray2
             "error": "#e82424",  # samuraiRed
         },
         "status": {
@@ -208,6 +210,7 @@ VARIANTS: dict[str, Variant] = {
             "regex": "#836f4a",  # lotusYellow2
             "comment": "#8a8980",  # lotusGray3
             "special1": "#6693bf",  # lotusTeal2
+            "punct": "#4e8ca2",  # lotusTeal1
             "error": "#e82424",  # lotusRed3
         },
         "status": {
@@ -467,8 +470,157 @@ def build_codex() -> None:
         write(out / f"{key}.txt", [share])
 
 
+def t3code_colors(variant: Variant) -> dict[str, str]:
+    """Map Kanagawa roles onto every T3 Code color role, so that none are derived."""
+    ui, syn, status, term = (
+        variant["ui"],
+        variant["syn"],
+        variant["status"],
+        variant["term"],
+    )
+    if variant["appearance"] == "dark":
+        text, muted = ui["fg"], syn["punct"]
+        raised, line, row_hover = ui["bg_p1"], ui["bg_p2"], ui["bg"]
+        code, on_accent, action_hover = ui["bg_m2"], term["black"], syn["special1"]
+        error, error_text = syn["special2"], "#ff5d62"  # peachRed
+        error_surface, warning_surface = "#43242b", "#49443c"  # winterRed, winterYellow
+        warning_text = status["warning"]
+    else:
+        # Lotus grays are below 4.5:1 on its backgrounds, so both text levels use ink.
+        text, muted = ui["fg_dim"], ui["fg"]
+        raised, line, row_hover = ui["bg"], ui["bg_m3"], ui["bg_p1"]
+        code, on_accent, action_hover = ui["bg"], ui["bg"], syn["keyword"]
+        error = error_text = syn["special2"]
+        # Red text is unreadable on lotusRed4, the palette's red background.
+        error_surface, warning_surface = ui["bg"], "#f9d791"  # lotusYellow4
+        warning_text = ui["fg"]
+    accent = syn["fun"]
+    return {
+        "canvas": ui["bg"],
+        "chrome": ui["bg"],
+        "toolbar": ui["bg"],
+        "toolbarForeground": text,
+        "toolbarBorder": line,
+        "toolbarControl": raised,
+        "toolbarControlForeground": text,
+        "toolbarControlHover": ui["bg_p2"],
+        "surface": ui["bg"],
+        "surfaceRaised": raised,
+        "surfaceOverlay": raised,
+        "text": text,
+        "textMuted": muted,
+        "border": line,
+        "input": ui["nontext"],
+        "focus": accent,
+        "accent": accent,
+        "accentForeground": on_accent,
+        "secondary": ui["bg_p1"],
+        "secondaryForeground": text,
+        "muted": ui["bg_p1"],
+        "mutedForeground": muted,
+        "placeholder": muted,
+        "secondaryLabel": muted,
+        "iconMuted": muted,
+        "error": error,
+        "errorForeground": error_text,
+        "errorSurface": error_surface,
+        "warning": status["warning"],
+        "warningForeground": warning_text,
+        "warningSurface": warning_surface,
+        "update": accent,
+        "updateForeground": ui["fg_dim"],
+        "updateSurface": ui["bg_visual"],
+        "accentSurface": ui["bg_p2"],
+        "accentSurfaceForeground": text,
+        "messageSurface": ui["bg_p1"],
+        "messageForeground": text,
+        "messageAction": accent,
+        "messageActionForeground": on_accent,
+        "messageActionHover": action_hover,
+        "codeBackground": code,
+        "codeForeground": ui["fg"],
+        "searchMatchBackground": ui["bg_search"],
+        "searchMatchForeground": text,
+        "searchMatchActiveBackground": status["warning"],
+        "searchMatchActiveForeground": term["black"],
+        "sidebar": ui["bg_m2"],
+        "sidebarForeground": text,
+        "sidebarMutedForeground": muted,
+        "sidebarControlSurface": raised,
+        "sidebarRowHover": row_hover,
+        "sidebarRowActive": raised,
+        "sidebarRowSelected": ui["bg_visual"],
+        "sidebarBorder": line,
+        "terminalBackground": term["background"],
+        "terminalForeground": term["foreground"],
+        "terminalCursor": term["cursor"],
+        "terminalSelection": term["selection"],
+        "terminalScrollbar": line,
+        "terminalScrollbarHover": ui["nontext"],
+    }
+
+
+def t3code_syntax(variant: Variant) -> dict[str, dict[str, object]]:
+    """Follow the kanagawa.nvim syntax and treesitter highlights."""
+    ui, syn, status = variant["ui"], variant["syn"], variant["status"]
+    italic, bold = {"font_style": "italic"}, {"font_weight": 700}
+    return {
+        "foreground": {"color": ui["fg"]},
+        "comment": {"color": syn["comment"], **italic},
+        "string": {"color": syn["string"]},
+        "string.escape": {"color": syn["regex"], **bold},
+        "string.regex": {"color": syn["regex"]},
+        "string.special.symbol": {"color": syn["identifier"]},
+        "number": {"color": syn["number"]},
+        "boolean": {"color": syn["constant"], **bold},
+        "constant": {"color": syn["constant"]},
+        "keyword": {"color": syn["keyword"], **italic},
+        "keyword.import": {"color": syn["special2"]},
+        "preproc": {"color": syn["special2"]},
+        "operator": {"color": syn["operator"]},
+        "function": {"color": syn["fun"]},
+        "constructor": {"color": syn["special1"]},
+        "type": {"color": syn["type"]},
+        "namespace": {"color": syn["type"]},
+        "variable": {"color": ui["fg"]},
+        "variable.member": {"color": syn["identifier"]},
+        "variable.parameter": {"color": syn["parameter"]},
+        "variable.special": {"color": syn["special2"], **italic},
+        "property": {"color": syn["identifier"]},
+        "attribute": {"color": syn["identifier"]},
+        "tag": {"color": syn["fun"]},
+        "selector": {"color": syn["identifier"]},
+        "punctuation": {"color": syn["punct"]},
+        "punctuation.special": {"color": syn["special1"]},
+        "title": {"color": syn["fun"], **bold},
+        "emphasis": italic,
+        "emphasis.strong": bold,
+        "link_text": {"color": syn["special1"]},
+        "link_uri": {"color": syn["special1"]},
+        "text.literal": {"color": syn["string"]},
+        "diff.plus": {"color": status["added"]},
+        "diff.minus": {"color": status["removed"]},
+    }
+
+
+def build_t3code() -> None:
+    """Write T3 Code theme files, which use version 1 of its theme format."""
+    for key, variant in VARIANTS.items():
+        appearance = variant["appearance"]
+        theme = {
+            "version": 1,
+            "id": f"kanagawa-{key}",
+            "name": variant["name"],
+            "appearance": appearance,
+            "colors": t3code_colors(variant),
+            "syntax": {appearance: t3code_syntax(variant)},
+        }
+        write(ROOT / "t3code" / f"{key}.json", [json.dumps(theme, indent=2)])
+
+
 if __name__ == "__main__":
     build_fish()
     build_windows_terminal()
     build_vscode()
     build_codex()
+    build_t3code()
