@@ -256,6 +256,36 @@ VSCODE_FLAVORS = {"wave": "mocha", "dragon": "macchiato", "lotus": "latte"}
 # colors are closest to each variant's kanagawa.nvim highlights.
 CODEX_CODE_THEMES = {"wave": "tokyo-night", "dragon": "nord", "lotus": "one"}
 
+# T3 Code draws an opened thought in the reply's text color and has no color role
+# for it, so CSS sets thoughts apart. Each value below reads a T3 Code color role.
+T3CODE_CSS = """\
+html[data-theme-id]:not([data-theme-id=""]) {
+  --info-foreground: var(--app-theme-accent);
+}
+/* Thoughts and tool rows: dim italic text, with a rule beside an opened thought. */
+:is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-live"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="thinking"]) .chat-markdown {
+  --contrast-foreground: var(--app-theme-secondary-label);
+  color: var(--app-theme-secondary-label) !important;
+  font-style: italic;
+}
+[data-timeline-row-kind="work"] div.chat-markdown {
+  border-inline-start: 2px solid var(--app-theme-input);
+  padding-inline-start: 0.75rem;
+}
+/* Reply headings. */
+[data-message-role="assistant"] .chat-markdown :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--app-theme-accent);
+}
+/* Dividers: the line under a finished turn, horizontal rules, and table rows. */
+:is([data-timeline-row-kind="turn-fold"], [data-timeline-row-kind="attempt-fold"]) > div,
+.chat-markdown hr {
+  border-color: var(--app-theme-input) !important;
+}
+.chat-markdown :is(th, td) {
+  border-color: var(--app-theme-border) !important;
+}
+"""
+
 
 def hx(color: str) -> str:
     return color.lstrip("#")
@@ -519,8 +549,8 @@ def t3code_colors(variant: Variant) -> dict[str, str]:
         "muted": ui["bg_p1"],
         "mutedForeground": muted,
         "placeholder": muted,
-        "secondaryLabel": muted,
-        "iconMuted": muted,
+        "secondaryLabel": ui["special"],
+        "iconMuted": syn["comment"],
         "error": error,
         "errorForeground": error_text,
         "errorSurface": error_surface,
@@ -532,7 +562,7 @@ def t3code_colors(variant: Variant) -> dict[str, str]:
         "updateSurface": ui["bg_visual"],
         "accentSurface": ui["bg_p2"],
         "accentSurfaceForeground": text,
-        "messageSurface": ui["bg_p1"],
+        "messageSurface": ui["bg_visual"],
         "messageForeground": text,
         "messageAction": accent,
         "messageActionForeground": on_accent,
@@ -614,6 +644,7 @@ def build_t3code() -> None:
             "appearance": appearance,
             "colors": t3code_colors(variant),
             "syntax": {appearance: t3code_syntax(variant)},
+            "css": T3CODE_CSS,
         }
         write(ROOT / "t3code" / f"{key}.json", [json.dumps(theme, indent=2)])
 

@@ -27,8 +27,8 @@
     "muted": "#282727",
     "mutedForeground": "#9e9b93",
     "placeholder": "#9e9b93",
-    "secondaryLabel": "#9e9b93",
-    "iconMuted": "#9e9b93",
+    "secondaryLabel": "#7a8382",
+    "iconMuted": "#737c73",
     "error": "#c4746e",
     "errorForeground": "#ff5d62",
     "errorSurface": "#43242b",
@@ -40,7 +40,7 @@
     "updateSurface": "#223249",
     "accentSurface": "#393836",
     "accentSurfaceForeground": "#c5c9c5",
-    "messageSurface": "#282727",
+    "messageSurface": "#223249",
     "messageForeground": "#c5c9c5",
     "messageAction": "#8ba4b0",
     "messageActionForeground": "#0d0c0c",
@@ -180,5 +180,6 @@
         "color": "#c34043"
       }
     }
-  }
+  },
+  "css": "html[data-theme-id]:not([data-theme-id=\"\"]) {\n  --info-foreground: var(--app-theme-accent);\n}\n/* Thoughts and tool rows: dim italic text, with a rule beside an opened thought. */\n:is([data-timeline-row-kind=\"work\"], [data-timeline-row-kind=\"work-live\"], [data-timeline-row-kind=\"work-toggle\"], [data-timeline-row-kind=\"thinking\"]) .chat-markdown {\n  --contrast-foreground: var(--app-theme-secondary-label);\n  color: var(--app-theme-secondary-label) !important;\n  font-style: italic;\n}\n[data-timeline-row-kind=\"work\"] div.chat-markdown {\n  border-inline-start: 2px solid var(--app-theme-input);\n  padding-inline-start: 0.75rem;\n}\n/* Reply headings. */\n[data-message-role=\"assistant\"] .chat-markdown :is(h1, h2, h3, h4, h5, h6) {\n  color: var(--app-theme-accent);\n}\n/* Dividers: the line under a finished turn, horizontal rules, and table rows. */\n:is([data-timeline-row-kind=\"turn-fold\"], [data-timeline-row-kind=\"attempt-fold\"]) > div,\n.chat-markdown hr {\n  border-color: var(--app-theme-input) !important;\n}\n.chat-markdown :is(th, td) {\n  border-color: var(--app-theme-border) !important;\n}\n"
 }

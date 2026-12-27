@@ -20,9 +20,13 @@ To follow your system's light or dark mode, add Lotus and one dark variant, then
 
 Use **Add theme** instead of `t3 theme set`. The command publishes the interface colors but drops the syntax colors.
 
+To update an installed theme, add the new file and select **Update existing**.
+
 ## Colors
 
 The files set every T3 Code color role from the Kanagawa palette. The syntax colors follow the kanagawa.nvim highlights.
+
+Each file also includes CSS for the chat. Thoughts are dim and italic, and an opened thought has a line beside it. Replies keep the full text color, with headings and links in the accent color. The CSS also sets the divider colors.
 
 T3 Code themes can set the terminal's background, text, cursor, selection, and scrollbar. They can't set the 16 ANSI colors.
 
